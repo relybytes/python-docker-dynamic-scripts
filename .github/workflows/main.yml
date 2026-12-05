@@ -7,12 +7,19 @@ on:
   pull_request:
     branches: ["main"]
 
+# Read-only token by default; jobs ask for more only where they need it.
+permissions:
+  contents: read
+
 env:
   DOCKER_IMAGE_BASE: ghcr.io/relybytes/python-docker-dynamic-scripts
 
 jobs:
   build-and-push-image:
     runs-on: ubuntu-latest
+    # Pull requests from forks never run here: their code would run with this repository's
+    # token and cache. Branches of this repository still run on pull requests.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     permissions:
       contents: read
       packages: write
